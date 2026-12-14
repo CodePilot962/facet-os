@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Baut das Facet-OS-ISO auf Basis des offiziellen archiso-Profils "releng".
 #
+# Optional: FACET_BUILD (z. B. "b5-a1b2c3d") wird an den ISO-Namen angehängt.
+#
 # Voraussetzungen (Arch Linux, als root):
 #   pacman -S archiso
 #   ./scripts/build-packages.sh   (vorher als normaler Benutzer)
@@ -49,7 +51,7 @@ sed -i \
   -e 's/^iso_label=.*/iso_label="FACET_$(date +%Y%m)"/' \
   -e 's/^iso_publisher=.*/iso_publisher="CodePilot96 <https:\/\/github.com\/CodePilot962\/facet-os>"/' \
   -e 's/^iso_application=.*/iso_application="Facet OS Live"/' \
-  -e "s/^iso_version=.*/iso_version=\"0.1-achat-${version}\"/" \
+  -e "s/^iso_version=.*/iso_version=\"0.1-achat-${version}${FACET_BUILD:+-$FACET_BUILD}\"/" \
   "$profile/profiledef.sh"
 while read -r path perms; do
   [[ -z $path || $path == \#* ]] && continue

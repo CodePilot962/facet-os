@@ -22,6 +22,8 @@ jobs:
         run: pacman -Syu --noconfirm --needed base-devel git archiso openssh
 
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 10
 
       - name: Pakete bauen
         run: |
@@ -30,13 +32,33 @@ jobs:
           sudo -u builder bash ./scripts/build-packages.sh
 
       - name: ISO bauen
-        run: bash ./scripts/build-iso.sh
-
-      - name: Prüfsumme erzeugen
+        shell: bash
         run: |
+          export FACET_BUILD="b${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}"
+          bash ./scripts/build-iso.sh
+
+      - name: Prüfsumme und Build-Info erzeugen
+        shell: bash
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           cd out
-          for iso in *.iso; do sha256sum "$iso" > "$iso.sha256"; done
-          cat ./*.sha256
+          for iso in *.iso; do
+            sha256sum "$iso" > "$iso.sha256"
+            {
+              echo "Facet OS – Build-Info"
+              echo "====================="
+              echo "Datei:    $iso"
+              echo "Build:    #${GITHUB_RUN_NUMBER}"
+              echo "Commit:   ${GITHUB_SHA::7}"
+              echo "Datum:    $(date '+%d.%m.%Y %H:%M') UTC"
+              echo "Größe:    $(du -h "$iso" | cut -f1)"
+              echo "SHA256:   $(cut -d' ' -f1 "$iso.sha256")"
+              echo
+              echo "Letzte Änderungen:"
+              git -C "$GITHUB_WORKSPACE" log -10 --pretty='  - %s'
+            } > "${iso%.iso}.txt"
+          done
+          cat ./*.txt
 
       - name: ISO bei GitHub sichern (Fallback)
         uses: actions/upload-artifact@v6
@@ -45,6 +67,7 @@ jobs:
           path: |
             out/*.iso
             out/*.sha256
+            out/*.txt
           retention-days: 3
 
       - name: ISO auf den VPS hochladen
@@ -69,11 +92,12 @@ jobs:
 
           cd out
           iso=$(ls ./*.iso | head -n1); iso=${iso#./}
-          scp "${opts[@]}" -P "$VPS_PORT" "$iso" "$iso.sha256" "$VPS_USER@$VPS_HOST:$VPS_PATH/"
+          info="${iso%.iso}.txt"
+          scp "${opts[@]}" -P "$VPS_PORT" "$iso" "$iso.sha256" "$info" "$VPS_USER@$VPS_HOST:$VPS_PATH/"
 
           # "latest"-Verweise setzen und nur die 3 neuesten ISOs behalten
           ssh "${opts[@]}" -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" \
-            "cd '$VPS_PATH' && ln -sf '$iso' facet-os-latest.iso && ln -sf '$iso.sha256' facet-os-latest.iso.sha256 \
-             && ls -1t facet-os-*-x86_64.iso | tail -n +4 | while read -r old; do rm -f \"\$old\" \"\$old.sha256\"; done" \
+            "cd '$VPS_PATH' && ln -sf '$iso' facet-os-latest.iso && ln -sf '$iso.sha256' facet-os-latest.iso.sha256 && ln -sf '$info' facet-os-latest.txt \
+             && ls -1t facet-os-*-x86_64.iso | tail -n +4 | while read -r old; do rm -f \"\$old\" \"\$old.sha256\" \"\${old%.iso}.txt\"; done" \
             || echo "::warning::ISO hochgeladen, aber latest-Verweis/Aufräumen fehlgeschlagen."
           echo "::notice::ISO auf dem VPS: https://$VPS_HOST/download/$iso"
