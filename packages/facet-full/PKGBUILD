@@ -1,0 +1,19 @@
+# Maintainer: CodePilot96 <https://github.com/CodePilot962>
+pkgname=facet-full
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Facet OS Full: für starke Geräte mit vollem Glas-Look und Gaming-Werkzeugen"
+arch=('any')
+url="https://github.com/CodePilot962/facet-os"
+license=('GPL-3.0-only')
+depends=('facet-base' 'gamemode' 'mangohud')
+provides=('facet-variant')
+conflicts=('facet-lite')
+source=('kwinrc')
+sha256sums=('SKIP')
+
+package() {
+  install -Dm644 kwinrc "$pkgdir/etc/xdg/kwinrc"
+  install -dm755 "$pkgdir/usr/share/facet"
+  echo full > "$pkgdir/usr/share/facet/variant"
+}

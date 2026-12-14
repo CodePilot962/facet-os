@@ -1,0 +1,17 @@
+# Maintainer: CodePilot96 <https://github.com/CodePilot962>
+pkgname=facet-quirks-chromebook
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Facet OS: Anpassungen für Chromebooks (Tastatur, Sound-Hilfe)"
+arch=('any')
+url="https://github.com/CodePilot962/facet-os"
+license=('GPL-3.0-only')
+depends=('keyd' 'git' 'python')
+install=facet-quirks-chromebook.install
+source=('facet-chromebook.conf' 'facet-chromebook-audio')
+sha256sums=('SKIP' 'SKIP')
+
+package() {
+  install -Dm644 facet-chromebook.conf "$pkgdir/etc/keyd/facet-chromebook.conf"
+  install -Dm755 facet-chromebook-audio "$pkgdir/usr/bin/facet-chromebook-audio"
+}

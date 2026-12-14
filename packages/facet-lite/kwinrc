@@ -1,0 +1,13 @@
+# Facet Lite: leichter Glas-Look für schwache Grafik
+[Plugins]
+blurEnabled=true
+contrastEnabled=true
+wobblywindowsEnabled=false
+magiclampEnabled=false
+
+[Effect-blur]
+BlurStrength=3
+NoiseStrength=0
+
+[Compositing]
+LatencyPolicy=Low

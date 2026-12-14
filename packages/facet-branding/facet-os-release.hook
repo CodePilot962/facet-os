@@ -1,0 +1,14 @@
+# Das Paket "filesystem" besitzt /usr/lib/os-release.
+# Nach jeder Installation/Aktualisierung von filesystem oder facet-branding
+# wird die Facet-Version darübergelegt.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = filesystem
+Target = facet-branding
+
+[Action]
+Description = Facet OS: os-release setzen
+When = PostTransaction
+Exec = /usr/bin/install -m644 /usr/share/facet/os-release /usr/lib/os-release

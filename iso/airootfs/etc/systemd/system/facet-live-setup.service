@@ -1,0 +1,12 @@
+[Unit]
+Description=Facet OS Live-System einrichten
+Before=display-manager.service
+After=systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/facet-live-setup
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

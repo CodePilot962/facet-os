@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Richtet beim Start des Live-Systems den Benutzer "live" ein
+# und aktiviert auf Chromebooks die passende Tastenbelegung.
+set -euo pipefail
+
+if ! id live >/dev/null 2>&1; then
+  useradd -m -G wheel,audio,video,network -s /bin/bash live
+  passwd -d live
+  echo '%wheel ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/10-facet-live
+  chmod 440 /etc/sudoers.d/10-facet-live
+fi
+
+if [[ $(cat /sys/class/dmi/id/sys_vendor 2>/dev/null) == Google ]]; then
+  systemctl start keyd.service || true
+fi

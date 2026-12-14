@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# facet-chromebook-audio – richtet den Sound auf Chromebooks ein.
+# Nutzt das Projekt chromebook-linux-audio von WeirdTreeThing.
+# Wird nie automatisch ausgeführt, sondern nur nach Bestätigung.
+set -euo pipefail
+
+REPO=https://github.com/WeirdTreeThing/chromebook-linux-audio
+board=$(cat /sys/class/dmi/id/product_name 2>/dev/null || echo unbekannt)
+
+echo "Gerät: $board"
+echo "Dieses Werkzeug lädt den Sound-Fix von:"
+echo "  $REPO"
+echo "und führt dessen Einrichtung aus. Danach ist ein Neustart nötig."
+read -r -p "Fortfahren? [j/N] " answer
+[[ ${answer,,} == j* ]] || { echo "Abgebrochen."; exit 0; }
+
+workdir=$(mktemp -d)
+trap 'rm -rf "$workdir"' EXIT
+git clone --depth 1 "$REPO" "$workdir/audio"
+cd "$workdir/audio"
+./setup-audio
+echo "Fertig. Bitte den Rechner neu starten."

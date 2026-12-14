@@ -1,0 +1,29 @@
+_include='Include = /etc/pacman.d/facet-repo.conf'
+
+_add_repo() {
+  # Repo vor [core] einhängen, falls noch nicht vorhanden
+  if ! grep -qF "$_include" /etc/pacman.conf; then
+    sed -i "/^\[core\]/i # Facet OS\n${_include}\n" /etc/pacman.conf
+  fi
+}
+
+_firewall() {
+  # Standardregeln: eingehend blockieren, ausgehend erlauben
+  ufw default deny incoming >/dev/null 2>&1 || true
+  ufw default allow outgoing >/dev/null 2>&1 || true
+  ufw --force enable >/dev/null 2>&1 || true
+}
+
+post_install() {
+  _add_repo
+  _firewall
+  systemctl preset NetworkManager.service bluetooth.service systemd-oomd.service ufw.service sddm.service >/dev/null 2>&1 || true
+}
+
+post_upgrade() {
+  _add_repo
+}
+
+pre_remove() {
+  sed -i "\|^# Facet OS$|d; \|^${_include}$|d" /etc/pacman.conf
+}

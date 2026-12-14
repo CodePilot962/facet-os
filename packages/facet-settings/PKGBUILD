@@ -1,0 +1,20 @@
+# Maintainer: CodePilot96 <https://github.com/CodePilot962>
+pkgname=facet-settings
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Facet OS: Systemeinstellungen (zram, Schutz vor Einfrieren, Firewall, Update-Repo)"
+arch=('any')
+url="https://github.com/CodePilot962/facet-os"
+license=('GPL-3.0-only')
+depends=('zram-generator' 'ufw' 'networkmanager' 'bluez' 'systemd')
+backup=('etc/pacman.d/facet-repo.conf')
+install=facet-settings.install
+source=('zram-generator.conf' '99-facet-zram.conf' '90-facet.preset' 'facet-repo.conf')
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP')
+
+package() {
+  install -Dm644 zram-generator.conf "$pkgdir/usr/lib/systemd/zram-generator.conf"
+  install -Dm644 99-facet-zram.conf "$pkgdir/usr/lib/sysctl.d/99-facet-zram.conf"
+  install -Dm644 90-facet.preset "$pkgdir/usr/lib/systemd/system-preset/90-facet.preset"
+  install -Dm644 facet-repo.conf "$pkgdir/etc/pacman.d/facet-repo.conf"
+}

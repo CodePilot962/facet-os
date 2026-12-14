@@ -1,0 +1,6 @@
+# Dienste, die Facet OS standardmäßig aktiviert
+enable NetworkManager.service
+enable bluetooth.service
+enable systemd-oomd.service
+enable ufw.service
+enable sddm.service

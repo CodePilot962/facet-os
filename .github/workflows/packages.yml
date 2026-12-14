@@ -1,0 +1,65 @@
+name: Build packages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/**'
+      - 'scripts/build-packages.sh'
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Update-Kanal'
+        type: choice
+        options: [testing, stable]
+        default: testing
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    env:
+      CHANNEL: ${{ github.event.inputs.channel || 'testing' }}
+    steps:
+      - name: Werkzeuge installieren
+        run: pacman -Syu --noconfirm --needed base-devel git github-cli
+
+      - uses: actions/checkout@v4
+
+      - name: Build-Benutzer anlegen
+        run: |
+          useradd -m builder
+          chown -R builder: "$GITHUB_WORKSPACE"
+
+      - name: Signierschlüssel importieren
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.FACET_GPG_PRIVATE_KEY }}
+        run: |
+          if [ -n "$GPG_PRIVATE_KEY" ]; then
+            echo "$GPG_PRIVATE_KEY" | sudo -u builder gpg --batch --import
+          else
+            echo "::warning::Kein Signierschlüssel hinterlegt – Pakete bleiben unsigniert."
+          fi
+
+      - name: Pakete bauen
+        env:
+          GPG_KEY_ID: ${{ secrets.FACET_GPG_KEY_ID }}
+        run: sudo -u builder --preserve-env=GPG_KEY_ID ./scripts/build-packages.sh
+
+      - name: Im Release "${{ env.CHANNEL }}" veröffentlichen
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          cd repo
+          # pacman erwartet echte Dateien namens facet.db und facet.files
+          for f in facet.db facet.files facet.db.sig facet.files.sig; do
+            [ -L "$f" ] && cp --remove-destination "$(readlink -f "$f")" "$f"
+          done
+          gh release view "$CHANNEL" >/dev/null 2>&1 || \
+            gh release create "$CHANNEL" --title "Paket-Repo: $CHANNEL" \
+              --notes "Automatisch gebautes Paket-Repo von Facet OS (Kanal: $CHANNEL)." --prerelease
+          gh release upload "$CHANNEL" ./* --clobber

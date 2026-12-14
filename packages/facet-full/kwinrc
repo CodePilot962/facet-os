@@ -1,0 +1,9 @@
+# Facet Full: voller Glas-Look
+[Plugins]
+blurEnabled=true
+contrastEnabled=true
+magiclampEnabled=true
+
+[Effect-blur]
+BlurStrength=8
+NoiseStrength=2

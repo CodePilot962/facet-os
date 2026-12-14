@@ -1,0 +1,15 @@
+# Maintainer: CodePilot96 <https://github.com/CodePilot962>
+pkgname=facet-hwdetect
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Facet OS: erkennt, ob die Lite- oder Full-Variante passt"
+arch=('any')
+url="https://github.com/CodePilot962/facet-os"
+license=('GPL-3.0-only')
+depends=('bash' 'pciutils' 'gawk')
+source=('facet-hwdetect')
+sha256sums=('SKIP')
+
+package() {
+  install -Dm755 facet-hwdetect "$pkgdir/usr/bin/facet-hwdetect"
+}

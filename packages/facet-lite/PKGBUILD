@@ -1,0 +1,19 @@
+# Maintainer: CodePilot96 <https://github.com/CodePilot962>
+pkgname=facet-lite
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Facet OS Lite: für schwache Geräte (unter 6 GB RAM, ohne AVX2, einfache Grafik)"
+arch=('any')
+url="https://github.com/CodePilot962/facet-os"
+license=('GPL-3.0-only')
+depends=('facet-base')
+provides=('facet-variant')
+conflicts=('facet-full')
+source=('kwinrc')
+sha256sums=('SKIP')
+
+package() {
+  install -Dm644 kwinrc "$pkgdir/etc/xdg/kwinrc"
+  install -dm755 "$pkgdir/usr/share/facet"
+  echo lite > "$pkgdir/usr/share/facet/variant"
+}

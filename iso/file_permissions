@@ -1,0 +1,2 @@
+# Zusätzliche Dateirechte für profiledef.sh (Format: Pfad Rechte)
+/usr/local/bin/facet-live-setup 0:0:755

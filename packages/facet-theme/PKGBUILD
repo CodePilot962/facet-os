@@ -1,0 +1,16 @@
+# Maintainer: CodePilot96 <https://github.com/CodePilot962>
+pkgname=facet-theme
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Facet OS: Farbschema Achat, Schriften und Icons"
+arch=('any')
+url="https://github.com/CodePilot962/facet-os"
+license=('GPL-3.0-only')
+depends=('inter-font' 'ttf-jetbrains-mono' 'ttf-liberation' 'ttf-carlito' 'papirus-icon-theme')
+source=('FacetAchat.colors' 'kdeglobals')
+sha256sums=('SKIP' 'SKIP')
+
+package() {
+  install -Dm644 FacetAchat.colors "$pkgdir/usr/share/color-schemes/FacetAchat.colors"
+  install -Dm644 kdeglobals "$pkgdir/etc/xdg/kdeglobals"
+}

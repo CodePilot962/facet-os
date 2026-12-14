@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# facet-hwdetect – empfiehlt die passende Facet-OS-Variante (lite oder full)
+#
+# Aufruf:
+#   facet-hwdetect          gibt "lite" oder "full" aus
+#   facet-hwdetect --why    zeigt zusätzlich die Gründe
+#   facet-hwdetect --json   Ausgabe als JSON (für Installer und Facet Willkommen)
+set -euo pipefail
+
+MIN_RAM_FULL_MB=6000
+
+ram_mb=$(awk '/^MemTotal:/ {printf "%d", $2/1024}' /proc/meminfo)
+cores=$(nproc 2>/dev/null || echo 1)
+if grep -qw avx2 /proc/cpuinfo; then avx2=true; else avx2=false; fi
+
+# Grafik: gilt als stark, wenn eine dedizierte GPU (AMD/NVIDIA) vorhanden ist
+# oder die Intel-Grafik zur Xe/Arc-Generation gehört.
+gpu=$(lspci 2>/dev/null | grep -Ei 'vga|3d|display' | head -n1 | cut -d: -f3- | sed 's/^ *//' || true)
+gpu=${gpu:-unbekannt}
+if echo "$gpu" | grep -Eqi 'nvidia|radeon|amd|arc|iris xe'; then strong_gpu=true; else strong_gpu=false; fi
+
+reasons=()
+variant=full
+if (( ram_mb < MIN_RAM_FULL_MB )); then variant=lite; reasons+=("RAM: ${ram_mb} MB (unter 6 GB)"); fi
+if [[ $avx2 == false ]]; then variant=lite; reasons+=("CPU ohne AVX2"); fi
+if (( cores < 4 )); then variant=lite; reasons+=("nur ${cores} CPU-Threads"); fi
+if [[ $strong_gpu == false ]]; then variant=lite; reasons+=("Grafik: ${gpu}"); fi
+if [[ $variant == full ]]; then reasons+=("RAM ${ram_mb} MB, ${cores} Threads, AVX2, Grafik: ${gpu}"); fi
+
+board=$(cat /sys/class/dmi/id/product_name 2>/dev/null || echo unbekannt)
+
+case "${1:-}" in
+  --why)
+    echo "$variant"
+    printf '  - %s\n' "${reasons[@]}"
+    ;;
+  --json)
+    printf '{"variant":"%s","ram_mb":%d,"threads":%d,"avx2":%s,"gpu":"%s","board":"%s","reasons":[' \
+      "$variant" "$ram_mb" "$cores" "$avx2" "${gpu//\"/}" "${board//\"/}"
+    sep=""
+    for r in "${reasons[@]}"; do printf '%s"%s"' "$sep" "${r//\"/}"; sep=","; done
+    printf ']}\n'
+    ;;
+  ""|--variant)
+    echo "$variant"
+    ;;
+  *)
+    echo "Aufruf: facet-hwdetect [--why|--json]" >&2
+    exit 2
+    ;;
+esac

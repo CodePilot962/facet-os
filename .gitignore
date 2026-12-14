@@ -1,0 +1,8 @@
+# Build-Ausgaben
+/out/
+/work/
+/repo/
+*.pkg.tar.zst
+*.pkg.tar.zst.sig
+packages/*/pkg/
+packages/*/src/

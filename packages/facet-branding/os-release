@@ -1,0 +1,12 @@
+NAME="Facet OS"
+PRETTY_NAME="Facet OS 0.1 (Achat)"
+ID=facetos
+ID_LIKE=arch
+BUILD_ID=rolling
+VERSION_ID=0.1
+VERSION_CODENAME=achat
+ANSI_COLOR="38;2;127;119;221"
+HOME_URL="https://github.com/CodePilot962/facet-os"
+DOCUMENTATION_URL="https://github.com/CodePilot962/facet-os#readme"
+BUG_REPORT_URL="https://github.com/CodePilot962/facet-os/issues"
+LOGO=facet-logo

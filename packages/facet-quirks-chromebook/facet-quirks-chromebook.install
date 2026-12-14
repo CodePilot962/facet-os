@@ -1,0 +1,16 @@
+_is_chromebook() {
+  [[ $(cat /sys/class/dmi/id/sys_vendor 2>/dev/null) == Google ]]
+}
+
+post_install() {
+  if _is_chromebook; then
+    systemctl enable --now keyd.service >/dev/null 2>&1 || true
+    echo "==> Chromebook erkannt. Für den Sound: facet-chromebook-audio ausführen."
+  else
+    echo "==> Kein Chromebook erkannt, Tastenbelegung bleibt aus."
+  fi
+}
+
+post_upgrade() {
+  _is_chromebook && systemctl try-reload-or-restart keyd.service >/dev/null 2>&1 || true
+}
