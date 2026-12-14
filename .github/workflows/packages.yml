@@ -57,7 +57,7 @@ jobs:
           cd repo
           # pacman erwartet echte Dateien namens facet.db und facet.files
           for f in facet.db facet.files facet.db.sig facet.files.sig; do
-            [ -L "$f" ] && cp --remove-destination "$(readlink -f "$f")" "$f"
+            if [ -L "$f" ]; then cp --remove-destination "$(readlink -f "$f")" "$f"; fi
           done
           gh release view "$CHANNEL" >/dev/null 2>&1 || \
             gh release create "$CHANNEL" --title "Paket-Repo: $CHANNEL" \
