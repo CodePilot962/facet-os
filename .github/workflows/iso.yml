@@ -11,11 +11,17 @@ jobs:
     container:
       image: archlinux:latest
       options: --privileged
+    env:
+      # Ziel auf dem VPS (Secrets unter Settings -> Secrets and variables -> Actions)
+      VPS_HOST: ${{ secrets.FACET_VPS_HOST }}
+      VPS_USER: ${{ secrets.FACET_VPS_USER }}
+      VPS_PATH: ${{ secrets.FACET_VPS_PATH }}
+      VPS_PORT: ${{ secrets.FACET_VPS_PORT || '22' }}
     steps:
       - name: Werkzeuge installieren
-        run: pacman -Syu --noconfirm --needed base-devel git archiso
+        run: pacman -Syu --noconfirm --needed base-devel git archiso openssh
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Pakete bauen
         run: |
@@ -26,9 +32,38 @@ jobs:
       - name: ISO bauen
         run: bash ./scripts/build-iso.sh
 
-      - name: ISO hochladen
-        uses: actions/upload-artifact@v4
+      - name: Prüfsumme erzeugen
+        run: |
+          cd out
+          for iso in *.iso; do sha256sum "$iso" > "$iso.sha256"; done
+          cat ./*.sha256
+
+      - name: ISO auf den VPS hochladen
+        if: env.VPS_HOST != ''
+        env:
+          VPS_SSH_KEY: ${{ secrets.FACET_VPS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/facet_deploy
+          chmod 600 ~/.ssh/facet_deploy
+          ssh-keyscan -p "$VPS_PORT" "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          ssh_opts="-i $HOME/.ssh/facet_deploy -P $VPS_PORT"
+          cd out
+          iso=$(ls ./*.iso | head -n1); iso=${iso#./}
+          # shellcheck disable=SC2086
+          scp $ssh_opts "$iso" "$iso.sha256" "$VPS_USER@$VPS_HOST:$VPS_PATH/"
+          # "latest"-Verweise setzen und nur die 3 neuesten ISOs behalten
+          ssh -i ~/.ssh/facet_deploy -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" \
+            "cd '$VPS_PATH' && ln -sf '$iso' facet-os-latest.iso && ln -sf '$iso.sha256' facet-os-latest.iso.sha256 \
+             && ls -1t facet-os-*-x86_64.iso | tail -n +4 | while read -r old; do rm -f \"\$old\" \"\$old.sha256\"; done" \
+            || echo "::warning::ISO hochgeladen, aber latest-Verweis/Aufräumen fehlgeschlagen."
+          echo "::notice::ISO auf dem VPS: $VPS_PATH/$iso"
+
+      - name: ISO als Artefakt sichern (Fallback)
+        uses: actions/upload-artifact@v6
         with:
           name: facet-os-iso
-          path: out/*.iso
-          retention-days: 14
+          path: |
+            out/*.iso
+            out/*.sha256
+          retention-days: 3

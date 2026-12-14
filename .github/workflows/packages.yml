@@ -27,7 +27,7 @@ jobs:
       - name: Werkzeuge installieren
         run: pacman -Syu --noconfirm --needed base-devel git github-cli
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Build-Benutzer anlegen
         run: |
