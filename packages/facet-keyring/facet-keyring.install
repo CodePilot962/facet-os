@@ -1,0 +1,9 @@
+_populate() {
+  # Nur wenn der pacman-Schlüsselbund schon eingerichtet ist
+  if [[ -f /etc/pacman.d/gnupg/pubring.gpg || -f /etc/pacman.d/gnupg/pubring.kbx ]]; then
+    pacman-key --populate facet >/dev/null 2>&1 || true
+  fi
+}
+
+post_install() { _populate; }
+post_upgrade() { _populate; }

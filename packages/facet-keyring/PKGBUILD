@@ -1,0 +1,18 @@
+# Maintainer: CodePilot96 <https://github.com/CodePilot962>
+pkgname=facet-keyring
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Facet OS: öffentlicher Schlüssel zum Prüfen der Facet-Pakete"
+arch=('any')
+url="https://github.com/CodePilot962/facet-os"
+license=('GPL-3.0-only')
+depends=('pacman')
+install=facet-keyring.install
+source=('facet.gpg' 'facet-trusted' 'facet-revoked')
+sha256sums=('SKIP' 'SKIP' 'SKIP')
+
+package() {
+  install -Dm644 facet.gpg "$pkgdir/usr/share/pacman/keyrings/facet.gpg"
+  install -Dm644 facet-trusted "$pkgdir/usr/share/pacman/keyrings/facet-trusted"
+  install -Dm644 facet-revoked "$pkgdir/usr/share/pacman/keyrings/facet-revoked"
+}

@@ -6,3 +6,7 @@
 *.pkg.tar.zst.sig
 packages/*/pkg/
 packages/*/src/
+
+# Privater Signierschlüssel – niemals committen!
+facet-packages-PRIVATE.asc
+*PRIVATE*.asc
