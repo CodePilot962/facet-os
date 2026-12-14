@@ -21,10 +21,10 @@ jobs:
         run: |
           useradd -m builder
           chown -R builder: "$GITHUB_WORKSPACE"
-          sudo -u builder ./scripts/build-packages.sh
+          sudo -u builder bash ./scripts/build-packages.sh
 
       - name: ISO bauen
-        run: ./scripts/build-iso.sh
+        run: bash ./scripts/build-iso.sh
 
       - name: ISO hochladen
         uses: actions/upload-artifact@v4

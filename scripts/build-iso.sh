@@ -24,6 +24,15 @@ cp -r "$releng" "$profile"
 # Eigene Dateien über das Live-System legen
 cp -a "$root/iso/airootfs/." "$profile/airootfs/"
 
+# Dienste im Live-System aktivieren (Symlinks werden hier erzeugt statt im Repo
+# gespeichert, damit das Repo auch unter Windows sauber bleibt)
+sysd="$profile/airootfs/etc/systemd/system"
+mkdir -p "$sysd/multi-user.target.wants"
+ln -sf /etc/systemd/system/facet-live-setup.service "$sysd/multi-user.target.wants/facet-live-setup.service"
+ln -sf /usr/lib/systemd/system/NetworkManager.service "$sysd/multi-user.target.wants/NetworkManager.service"
+ln -sf /usr/lib/systemd/system/sddm.service "$sysd/display-manager.service"
+ln -sf /usr/lib/systemd/system/graphical.target "$sysd/default.target"
+
 # Netzwerk: NetworkManager statt iwd/systemd-networkd aus releng
 rm -f "$profile/airootfs/etc/systemd/system/multi-user.target.wants/iwd.service" \
       "$profile/airootfs/etc/systemd/system/multi-user.target.wants/systemd-networkd.service" \

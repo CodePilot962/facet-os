@@ -47,7 +47,7 @@ jobs:
       - name: Pakete bauen
         env:
           GPG_KEY_ID: ${{ secrets.FACET_GPG_KEY_ID }}
-        run: sudo -u builder --preserve-env=GPG_KEY_ID ./scripts/build-packages.sh
+        run: sudo -u builder --preserve-env=GPG_KEY_ID bash ./scripts/build-packages.sh
 
       - name: Im Release "${{ env.CHANNEL }}" veröffentlichen
         env:
