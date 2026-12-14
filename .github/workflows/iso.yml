@@ -38,28 +38,7 @@ jobs:
           for iso in *.iso; do sha256sum "$iso" > "$iso.sha256"; done
           cat ./*.sha256
 
-      - name: ISO auf den VPS hochladen
-        if: env.VPS_HOST != ''
-        env:
-          VPS_SSH_KEY: ${{ secrets.FACET_VPS_SSH_KEY }}
-        run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/facet_deploy
-          chmod 600 ~/.ssh/facet_deploy
-          ssh-keyscan -p "$VPS_PORT" "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
-          ssh_opts="-i $HOME/.ssh/facet_deploy -P $VPS_PORT"
-          cd out
-          iso=$(ls ./*.iso | head -n1); iso=${iso#./}
-          # shellcheck disable=SC2086
-          scp $ssh_opts "$iso" "$iso.sha256" "$VPS_USER@$VPS_HOST:$VPS_PATH/"
-          # "latest"-Verweise setzen und nur die 3 neuesten ISOs behalten
-          ssh -i ~/.ssh/facet_deploy -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" \
-            "cd '$VPS_PATH' && ln -sf '$iso' facet-os-latest.iso && ln -sf '$iso.sha256' facet-os-latest.iso.sha256 \
-             && ls -1t facet-os-*-x86_64.iso | tail -n +4 | while read -r old; do rm -f \"\$old\" \"\$old.sha256\"; done" \
-            || echo "::warning::ISO hochgeladen, aber latest-Verweis/Aufräumen fehlgeschlagen."
-          echo "::notice::ISO auf dem VPS: $VPS_PATH/$iso"
-
-      - name: ISO als Artefakt sichern (Fallback)
+      - name: ISO bei GitHub sichern (Fallback)
         uses: actions/upload-artifact@v6
         with:
           name: facet-os-iso
@@ -67,3 +46,34 @@ jobs:
             out/*.iso
             out/*.sha256
           retention-days: 3
+
+      - name: ISO auf den VPS hochladen
+        if: env.VPS_HOST != ''
+        shell: bash
+        env:
+          VPS_SSH_KEY: ${{ secrets.FACET_VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.FACET_VPS_KNOWN_HOSTS }}
+        run: |
+          # Eigener Ordner statt ~/.ssh: im Container ist $HOME nicht das Home,
+          # in dem ssh nach known_hosts sucht.
+          sshdir="$RUNNER_TEMP/facet-ssh"
+          mkdir -p "$sshdir"
+          printf '%s\n' "$VPS_SSH_KEY" > "$sshdir/key"
+          chmod 600 "$sshdir/key"
+          if [ -n "$VPS_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$VPS_KNOWN_HOSTS" > "$sshdir/known_hosts"
+          else
+            ssh-keyscan -p "$VPS_PORT" "$VPS_HOST" > "$sshdir/known_hosts"
+          fi
+          opts=(-i "$sshdir/key" -o "UserKnownHostsFile=$sshdir/known_hosts" -o StrictHostKeyChecking=yes -o BatchMode=yes)
+
+          cd out
+          iso=$(ls ./*.iso | head -n1); iso=${iso#./}
+          scp "${opts[@]}" -P "$VPS_PORT" "$iso" "$iso.sha256" "$VPS_USER@$VPS_HOST:$VPS_PATH/"
+
+          # "latest"-Verweise setzen und nur die 3 neuesten ISOs behalten
+          ssh "${opts[@]}" -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" \
+            "cd '$VPS_PATH' && ln -sf '$iso' facet-os-latest.iso && ln -sf '$iso.sha256' facet-os-latest.iso.sha256 \
+             && ls -1t facet-os-*-x86_64.iso | tail -n +4 | while read -r old; do rm -f \"\$old\" \"\$old.sha256\"; done" \
+            || echo "::warning::ISO hochgeladen, aber latest-Verweis/Aufräumen fehlgeschlagen."
+          echo "::notice::ISO auf dem VPS: https://$VPS_HOST/download/$iso"
