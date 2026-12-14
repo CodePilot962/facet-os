@@ -1,3 +1,5 @@
 # Zusätzliche Pakete für das Facet-OS-ISO (ergänzt die Liste von releng)
 facet-lite
 facet-quirks-chromebook
+# Vorkompilierte Sprachdateien (Deutsch, Englisch, Italienisch …)
+glibc-locales

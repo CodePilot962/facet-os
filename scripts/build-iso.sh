@@ -56,9 +56,12 @@ while read -r path perms; do
   sed -i "/^file_permissions=(/a\\  [\"$path\"]=\"$perms\"" "$profile/profiledef.sh"
 done < "$root/iso/file_permissions"
 
+# Zeitzone im Live-System
+ln -sf /usr/share/zoneinfo/Europe/Berlin "$profile/airootfs/etc/localtime"
+
 # Bootmenüs umbenennen
 grep -rl 'Arch Linux' "$profile"/grub "$profile"/syslinux "$profile"/efiboot 2>/dev/null \
-  | xargs -r sed -i 's/Arch Linux/Facet OS/g'
+  | xargs -r sed -i -e 's/Arch Linux/Facet OS/g' -e 's/install medium/Live/g' -e 's/with speech/mit Sprachausgabe/g'
 
 # Lokales Facet-Repo für den Build einbinden (vor [core])
 sed -i "/^\[core\]/i [facet]\nSigLevel = Optional TrustAll\nServer = file://$root/repo\n" "$profile/pacman.conf"
