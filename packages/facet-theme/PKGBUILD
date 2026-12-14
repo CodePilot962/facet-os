@@ -1,16 +1,33 @@
 # Maintainer: CodePilot96 <https://github.com/CodePilot962>
 pkgname=facet-theme
 pkgver=0.1.0
-pkgrel=1
-pkgdesc="Facet OS: Farbschema Achat, Schriften und Icons"
+pkgrel=2
+pkgdesc="Facet OS: Farbschema Achat, Layout Prisma, Hintergrund, Schriften und Icons"
 arch=('any')
 url="https://github.com/CodePilot962/facet-os"
 license=('GPL-3.0-only')
-depends=('inter-font' 'ttf-jetbrains-mono' 'ttf-liberation' 'ttf-carlito' 'papirus-icon-theme')
-source=('FacetAchat.colors' 'kdeglobals')
-sha256sums=('SKIP' 'SKIP')
+depends=('inter-font' 'ttf-jetbrains-mono' 'ttf-liberation' 'ttf-carlito'
+         'papirus-icon-theme' 'plasma-desktop' 'facet-branding')
+source=('FacetAchat.colors' 'kdeglobals' 'kscreenlockerrc'
+        'prisma-metadata.json' 'prisma-defaults' 'prisma-layout.js'
+        'wallpaper-metadata.json' '1920x1080.png' '3840x2160.png')
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
 
 package() {
+  # Farbschema und systemweite Standards
   install -Dm644 FacetAchat.colors "$pkgdir/usr/share/color-schemes/FacetAchat.colors"
   install -Dm644 kdeglobals "$pkgdir/etc/xdg/kdeglobals"
+  install -Dm644 kscreenlockerrc "$pkgdir/etc/xdg/kscreenlockerrc"
+
+  # Layout "Prisma" (Plasma Look-and-Feel-Paket)
+  local lnf="$pkgdir/usr/share/plasma/look-and-feel/org.facetos.prisma"
+  install -Dm644 prisma-metadata.json "$lnf/metadata.json"
+  install -Dm644 prisma-defaults "$lnf/contents/defaults"
+  install -Dm644 prisma-layout.js "$lnf/contents/layouts/org.kde.plasma.desktop-layout.js"
+
+  # Hintergrund "Facet Achat"
+  local wp="$pkgdir/usr/share/wallpapers/FacetAchat"
+  install -Dm644 wallpaper-metadata.json "$wp/metadata.json"
+  install -Dm644 1920x1080.png "$wp/contents/images/1920x1080.png"
+  install -Dm644 3840x2160.png "$wp/contents/images/3840x2160.png"
 }

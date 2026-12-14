@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "CodePilot96"
+            }
+        ],
+        "Id": "FacetAchat",
+        "License": "GPL-3.0-only",
+        "Name": "Facet Achat"
+    }
+}

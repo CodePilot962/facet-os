@@ -13,7 +13,7 @@ AccentColor=127,119,221
 Theme=Papirus-Dark
 
 [KDE]
-LookAndFeelPackage=org.kde.breezedark.desktop
+LookAndFeelPackage=org.facetos.prisma
 
 [WM]
 activeFont=Inter,10,-1,5,500,0,0,0,0,0,0,0,0,0,0,1
